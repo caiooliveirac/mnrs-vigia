@@ -35,13 +35,17 @@ jobs:
           now=$(date +%s)
           msg=""
           if [ -z "$beat" ]; then
-            msg="🔴 *Servidor magalu não responde de fora* — $URL falhou 3 vezes em 1 min. Todos os sites devem estar fora (VPS, rede, cloudflared ou nginx).
-          Ação: console da Magalu Cloud para ver se a VM está de pé; se estiver, \`ssh magalu\` e \`systemctl status nginx cloudflared\`.
-          🛰 vigia externo (GitHub) · repete a cada 15 min enquanto durar"
+            msg="🔴 *Servidor magalu fora do ar*
+          Testei 3 vezes em 1 minuto, de fora, e o servidor não respondeu. Provavelmente todos os sites estão fora agora.
+          👉 Abrir o painel da Magalu Cloud e ver se a máquina está ligada. Se estiver, o problema é a entrada dos sites (nginx ou túnel da Cloudflare).
+          🔧 \`ssh magalu\` · \`systemctl status nginx cloudflared\`
+          🛰 vigia de fora (GitHub) · repito a cada 15 min enquanto durar"
           elif [ $((now - beat)) -gt 1200 ]; then
-            msg="🔴 *Vigia interno do magalu parou há $(( (now - beat) / 60 )) min* — os sites respondem, mas ninguém está conferindo banco, disco e backups.
-          Ação: \`ssh magalu sudo systemctl status health-sentinel.timer\` e \`sudo journalctl -u health-sentinel -n 30\`.
-          🛰 vigia externo (GitHub) · repete a cada 15 min enquanto durar"
+            msg="🔴 *O vigia de dentro do servidor parou há $(( (now - beat) / 60 )) min*
+          Os sites respondem, mas ninguém está conferindo banco de dados, disco e cópias de segurança: se algo quebrar agora, não chega aviso.
+          👉 Ver se a rotina do vigia está travada e destravá-la.
+          🔧 \`ssh magalu sudo systemctl status health-sentinel\` · \`sudo journalctl -u health-sentinel -n 30\`
+          🛰 vigia de fora (GitHub) · repito a cada 15 min enquanto durar"
           fi
           if [ -n "$msg" ]; then
             echo "ALERTA"
