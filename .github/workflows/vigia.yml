@@ -49,7 +49,7 @@ jobs:
           fi
           if [ -n "$msg" ]; then
             echo "ALERTA"
-            curl -fsS -m 15 "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            curl -fsS -m 15 --retry 4 --retry-delay 5 --retry-all-errors "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
               -d chat_id="${TG_CHAT}" -d parse_mode=Markdown --data-urlencode text="$msg" >/dev/null
             exit 1
           fi
